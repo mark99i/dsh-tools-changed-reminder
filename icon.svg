@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 36 36">
+  <!-- dsh-tools-changed-reminder: a tool list with an added (plus) and a removed (minus) row -->
+  <rect x="4" y="4" width="28" height="28" rx="7" fill="#e7edf3"/>
+  <path d="M10 13h6" stroke="#2e7d4f" stroke-width="2.4" stroke-linecap="round"/>
+  <path d="M13 10v6" stroke="#2e7d4f" stroke-width="2.4" stroke-linecap="round"/>
+  <rect x="18" y="11.8" width="9" height="2.4" rx="1.2" fill="#5a6472"/>
+  <path d="M10 23h6" stroke="#b23c3c" stroke-width="2.4" stroke-linecap="round"/>
+  <rect x="18" y="21.8" width="9" height="2.4" rx="1.2" fill="#5a6472"/>
+</svg>

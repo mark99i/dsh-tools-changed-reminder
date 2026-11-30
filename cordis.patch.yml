@@ -1,0 +1,14 @@
+# dsh-tools-changed-reminder bundle: a model-facing reminder naming the tools
+# that were added to or removed from a chat's tool set.
+#
+# One Host row; the plugin has no Client half. It registers two listeners on
+# its own fiber: `system-prompt/assemble` (records the step's admitted tool
+# set) and `agent/pre-step` (diffs it against the session's last request
+# header and appends the durable <system-reminder> message to that step).
+#
+# Config key (optional, default shown):
+#   frame: true      # false injects the bare lines without <system-reminder>
+- insert:
+    - id: tools-changed-reminder
+      name: 'dsh-tools-changed-reminder'
+      config: {}

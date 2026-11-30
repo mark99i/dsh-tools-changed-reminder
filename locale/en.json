@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Tools-changed reminder",
+    "description": "Injects a system-reminder naming the tools added to and removed from a chat's tool set into the model step that admits them.",
+    "detail": "docs/DETAIL.md"
+  }
+}

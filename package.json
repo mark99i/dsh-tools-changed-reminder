@@ -1,0 +1,45 @@
+{
+  "name": "dsh-tools-changed-reminder",
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Injects a system-reminder into the model step that lists the tools added to and removed from a chat's tool set",
+  "license": "MIT",
+  "author": "mark99i",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mark99i/dsh-tools-changed-reminder.git"
+  },
+  "keywords": [
+    "dsh",
+    "deepseek-harness",
+    "plugin",
+    "tools",
+    "system-reminder",
+    "tool-set",
+    "reminder"
+  ],
+  "exports": {
+    ".": "./index.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "index.js",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "docs",
+    "icon.svg",
+    "README.md",
+    "README.ru.md",
+    "LICENSE"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
+  "scripts": {
+    "test": "node --test test/"
+  }
+}
