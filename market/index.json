@@ -47,6 +47,16 @@
       },
       "versions": [
         {
+          "version": "0.1.1",
+          "publishTimestamp": 1796570690,
+          "source": {
+            "type": "git",
+            "url": "https://github.com/mark99i/dsh-tools-changed-reminder",
+            "commit": "d9c5eb9db40f52b749da4322eb25670408fa2061"
+          },
+          "engines": {}
+        },
+        {
           "version": "0.1.0",
           "publishTimestamp": 1796030228,
           "source": {
