@@ -1,5 +1,6 @@
 # Dependencies (the local-dir install's DSH-package symlinks live here too).
 node_modules/
+pnpm-lock.yaml
 # Packed artifacts.
 *.tgz
 # npm cache/log leftovers.

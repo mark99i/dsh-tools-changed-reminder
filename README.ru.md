@@ -72,7 +72,8 @@ The following tools were added: office_convert, office_render
 ## Тесты
 
 ```sh
-npm test   # node --test, без сети и без запущенного DSH
+npm install   # ставит объявленную зависимость @deepseek-ai/schemastery
+npm test      # node --test, без запущенного DSH
 ```
 
 Тесты подменяют две поверхности harness'а, с которыми работает плагин:

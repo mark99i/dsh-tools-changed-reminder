@@ -69,7 +69,8 @@ land one step late) are documented in [docs/DETAIL.md](docs/DETAIL.md); крат
 ## Tests
 
 ```sh
-npm test   # node --test, no network, no running DSH
+npm install   # installs the declared @deepseek-ai/schemastery dependency
+npm test      # node --test, no running DSH afterwards
 ```
 
 The suite fakes the two harness surfaces the plugin touches —
