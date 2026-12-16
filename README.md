@@ -41,7 +41,11 @@ index source
 `https://raw.githubusercontent.com/mark99i/dsh-tools-changed-reminder/main/market/index.json`
 and install from there.
 
-The bundle inserts one Host row; there is no Client half.
+The bundle inserts one Host row; there is no Client half. The package declares
+its runtime dependency (`@deepseek-ai/schemastery`), so a plugin install pulls
+it automatically; for a local folder (link) install, run `pnpm install` once
+inside the checkout — Node resolves a symlinked package's dependencies from
+its real path.
 
 ```yaml
 - insert:
@@ -66,6 +70,19 @@ Mechanism, guarantees, and the reason `agent.inject()` is not used (it would
 land one step late) are documented in [docs/DETAIL.md](docs/DETAIL.md); краткий
 обзор по-русски — [README.ru.md](README.ru.md).
 
+**Tested with:** DSH **0.2.2-rc.5** and **0.3.0-rc.2**. No DSH version is
+required (`engines.dsh: "*"`): DSH 0.3.0 replaced the step's
+`ResolvedToolSet` in prompt assembly with a captured `ToolStep`, and the
+plugin feature-detects which step input is present (`context.toolSet` on
+0.2.x, `context.toolStep.declarations` on 0.3.x), so the same build runs on
+both. Runtime dependencies are declared as caret ranges and resolved from the
+plugin's own `node_modules`. Note for in-place upgrades of a **local link**
+install on a running host: Node caches resolved dependency paths per importing
+module, so if `pnpm install` replaces old `.pnpm/…@old` directories while DSH
+is running, reloading the row fails with `ERR_MODULE_NOT_FOUND` until DSH is
+restarted (or the old paths are aliased to the new ones). Installing via the
+Plugins page or the market pins immutable versions and does not hit this.
+
 ## Tests
 
 ```sh
@@ -74,6 +91,12 @@ npm test      # node --test, no running DSH afterwards
 ```
 
 The suite fakes the two harness surfaces the plugin touches —
-`system-prompt/assemble` (which carries the step's `ResolvedToolSet`) and the
-`agent/pre-step` waterfall — plus a Session that reports its last committed
-request header.
+`system-prompt/assemble` (carrying the step input as either a `ResolvedToolSet`
+or a `ToolStep`) and the `agent/pre-step` waterfall — plus a Session that
+reports its last committed request header. To run the same tests against
+another DSH installation's packages (for example a newer release unpacked in
+`tmp`):
+
+```sh
+DSH_MODULES=/path/to/other/dsh/node_modules npm test
+```

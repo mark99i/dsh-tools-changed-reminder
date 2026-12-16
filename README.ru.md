@@ -43,7 +43,11 @@ The following tools were added: office_convert, office_render
 `https://raw.githubusercontent.com/mark99i/dsh-tools-changed-reminder/main/market/index.json`
 и ставить оттуда.
 
-Плагин добавляет одну Host-строку; клиентской части нет.
+Плагин добавляет одну Host-строку; клиентской части нет. Пакет объявляет
+свою runtime-зависимость (`@deepseek-ai/schemastery`) — установка плагина
+ставит её автоматически; при локальной установке папкой (link) выполни
+`pnpm install` один раз в каталоге чекаута: Node резолвит зависимости
+симлинкнутого пакета от его реального пути.
 
 ## Настройка
 
@@ -69,6 +73,19 @@ The following tools were added: office_convert, office_render
 опоздал бы на шаг), и какие гарантии это даёт — в
 [docs/DETAIL.md](docs/DETAIL.md); English overview — [README.md](README.md).
 
+**Проверено с:** DSH **0.2.2-rc.5** и **0.3.0-rc.2**. Обязательной версии
+DSH нет (`engines.dsh: "*"`): в DSH 0.3.0 `ResolvedToolSet` в сборке промпта
+заменён на захваченный `ToolStep`, и плагин определяет доступный вход по
+факту (`context.toolSet` на 0.2.x, `context.toolStep.declarations` на
+0.3.x), поэтому одна сборка работает на обеих ветках. Runtime-зависимости
+объявлены диапазонами (`^`) и берутся из собственного `node_modules` плагина.
+Замечание про обновление **локальной link-установки** на работающем хосте:
+Node кеширует пути разрешённых зависимостей по импортирующему модулю, поэтому
+если `pnpm install` заменит старые каталоги `.pnpm/…@old`, пока DSH запущен,
+перезагрузка строки упадёт с `ERR_MODULE_NOT_FOUND` до рестарта DSH (или пока
+старые пути не заменены ссылками на новые). Установка через страницу Plugins
+или маркет (неизменяемые версии) этого не задевает.
+
 ## Тесты
 
 ```sh
@@ -77,5 +94,11 @@ npm test      # node --test, без запущенного DSH
 ```
 
 Тесты подменяют две поверхности harness'а, с которыми работает плагин:
-`system-prompt/assemble` (несёт `ResolvedToolSet` шага) и waterfall
-`agent/pre-step`, плюс сессию, отдающую последний `request/header`.
+`system-prompt/assemble` (шаговый вход — `ResolvedToolSet` или `ToolStep`) и
+waterfall `agent/pre-step`, плюс сессию, отдающую последний `request/header`.
+Тот же набор можно прогнать против пакетов другой установки DSH (например,
+более нового релиза, распакованного в `tmp`):
+
+```sh
+DSH_MODULES=/path/to/other/dsh/node_modules npm test
+```

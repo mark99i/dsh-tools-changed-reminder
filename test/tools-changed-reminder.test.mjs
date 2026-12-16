@@ -2,10 +2,10 @@
  * Behavioural tests for the Host half, run without installing the bundle.
  *
  * The harness is a small fake of exactly the two surfaces the plugin touches —
- * the `system-prompt/assemble` waterfall (which carries the step's admitted
- * `ResolvedToolSet`) and the `agent/pre-step` waterfall (whose decision the
- * agent loop commits as durable user messages) — plus a fake Session that
- * reports its last committed request header.
+ * the `system-prompt/assemble` waterfall (which carries the step's tool input:
+ * `ResolvedToolSet` on DSH 0.2.x, `ToolStep` on 0.3.x) and the `agent/pre-step`
+ * waterfall (whose decision the agent loop commits as durable user messages) —
+ * plus a fake Session that reports its last committed request header.
  */
 
 import assert from 'node:assert/strict'
@@ -64,10 +64,18 @@ function mount(config = {}) {
       assert.ok(listener, 'the plugin listens to system-prompt/assemble')
       return listener({ sections: [], contexts: [], variables: {} }, context, async () => ({ sections: [], contexts: [], variables: {} }))
     },
-    /** Record the admitted tool set of one step for an agent. */
+    /** Record the 0.2.x admitted tool set of one step for an agent. */
     admit(agent, names) {
       const view = new Map(names.map(name => [name, { name }]))
       return fixture.assemble({ agent, scope: agent, toolSet: { view: () => view } })
+    },
+    /** Record the 0.3.x ToolStep input: a captured step whose declarations name the tools. */
+    admitToolStep(agent, names, toolStepAgent = agent) {
+      return fixture.assemble({
+        agent,
+        scope: agent,
+        toolStep: { agent: toolStepAgent, declarations: names.map(name => ({ name })) },
+      })
     },
     /** Run the registered `agent/pre-step` waterfall listener. */
     preStep(agent, decision = { kind: 'enter', messages: [] }) {
@@ -110,7 +118,7 @@ test('a first request is never announced: there is no previous tool set', async 
   assert.deepEqual(decision, { kind: 'enter', messages: [] })
 })
 
-test('added tools produce a Russian system-reminder', async () => {
+test('added tools produce a system-reminder', async () => {
   const session = makeSession()
   session.commitHeader(['a'])
   const agent = makeAgent(session)
@@ -131,6 +139,94 @@ test('added tools produce a Russian system-reminder', async () => {
   assert.equal(message.source.kind, SOURCE_KIND)
   assert.equal(message.source.form, 'notice')
   assert.equal(message.source.summary, 'Tool set changed (+2 / −0)')
+})
+
+test('a ToolStep (DSH 0.3.x) declares the diff like the 0.2 admitted set', async () => {
+  const session = makeSession()
+  session.commitHeader(['a'])
+  const agent = makeAgent(session)
+  const plugin = mount()
+
+  await plugin.admitToolStep(agent, ['a', 'c', 'b'])
+  const decision = await plugin.preStep(agent)
+
+  assert.equal(decision.messages.length, 1)
+  assert.equal(
+    decision.messages[0].content[0].text,
+    '<system-reminder>\nThe following tools were added: b, c\n</system-reminder>',
+  )
+})
+
+test('a ToolStep also reports removals against the committed header', async () => {
+  const session = makeSession()
+  session.commitHeader(['a', 'gone'])
+  const agent = makeAgent(session)
+  const plugin = mount()
+
+  await plugin.admitToolStep(agent, ['a'])
+  const decision = await plugin.preStep(agent)
+
+  assert.equal(decision.messages.length, 1)
+  assert.equal(
+    decision.messages[0].content[0].text,
+    '<system-reminder>\nThe following tools were removed: gone\n</system-reminder>',
+  )
+  assert.equal(decision.messages[0].source.summary, 'Tool set changed (+0 / −1)')
+})
+
+test('a ToolStep captured for another agent records nothing', async () => {
+  const session = makeSession()
+  session.commitHeader(['a'])
+  const agent = makeAgent(session)
+  const plugin = mount()
+
+  await plugin.admitToolStep(agent, ['a', 'b'], { id: 'other-agent' })
+  const decision = await plugin.preStep(agent)
+
+  assert.equal(decision.messages.length, 0)
+})
+
+test('a ToolStep without a readable declaration list records nothing', async () => {
+  const session = makeSession()
+  session.commitHeader(['a'])
+  const agent = makeAgent(session)
+  const plugin = mount()
+
+  await plugin.assemble({ agent, scope: agent, toolStep: { agent } })
+  const decision = await plugin.preStep(agent)
+
+  assert.equal(decision.messages.length, 0)
+})
+
+test('a failing ToolStep declaration read is warned about, never thrown', async () => {
+  const session = makeSession()
+  session.commitHeader(['a'])
+  const agent = makeAgent(session)
+  const plugin = mount()
+  const toolStep = { agent, get declarations() { throw new Error('step closed') } }
+
+  await plugin.assemble({ agent, scope: agent, toolStep })
+  const decision = await plugin.preStep(agent)
+
+  assert.equal(decision.messages.length, 0)
+  assert.equal(plugin.warnings.length, 1)
+  assert.match(plugin.warnings[0], /admitted tools/)
+})
+
+test('an empty ToolStep declaration list announces removal of every previously sent tool', async () => {
+  const session = makeSession()
+  session.commitHeader(['a', 'b'])
+  const agent = makeAgent(session)
+  const plugin = mount()
+
+  await plugin.admitToolStep(agent, [])
+  const decision = await plugin.preStep(agent)
+
+  assert.equal(decision.messages.length, 1)
+  assert.equal(
+    decision.messages[0].content[0].text,
+    '<system-reminder>\nThe following tools were removed: a, b\n</system-reminder>',
+  )
 })
 
 test('removed tools are listed first; both sides ride one reminder', async () => {
@@ -249,7 +345,7 @@ test('agents are isolated: another agent has no recorded admission', async () =>
   assert.equal(decision.messages.length, 0)
 })
 
-test('assembly contexts without a step tool set (diagnostics) are ignored', async () => {
+test('assembly contexts without a step tool input (diagnostics) are ignored', async () => {
   const session = makeSession()
   session.commitHeader(['a'])
   const agent = makeAgent(session)

@@ -28,11 +28,14 @@ restart and a page reload, and renders in the chat as a collapsed context row
 
 ## How it works
 
-1. **Capture the admitted set.** The `system-prompt/assemble` waterfall
-   receives the step's `ResolvedToolSet` and the requesting Agent. The plugin
-   records `toolSet.view(agent)` — exactly the tool set the step's request
-   will declare, after scoping, restrictions, and conditional (`when`)
-   activation.
+1. **Capture the declared set.** The `system-prompt/assemble` waterfall
+   receives the requesting Agent and the step's tool input. On DSH 0.2.x that
+   input is the step's `ResolvedToolSet` (`context.toolSet`): the plugin
+   records `toolSet.view(agent)`. On DSH 0.3.x it is a captured `ToolStep`
+   (`context.toolStep`): the plugin records its `declarations`. Both are
+   exactly the tool set the step's request will declare, after scoping,
+   restrictions, and conditional (`when`) activation, and the plugin
+   feature-detects which one is present rather than reading a DSH version.
 2. **Diff against what the model last saw.** At the `agent/pre-step`
    waterfall the plugin reads the Session's last committed request header
    (`session.requestHeader()`) and compares tool names.
@@ -63,6 +66,17 @@ that were already there.
       config:
         frame: true    # false injects the bare lines without <system-reminder>
 ```
+
+## Compatibility
+
+Tested with **DSH 0.2.2-rc.5** and **DSH 0.3.0-rc.2**; no DSH version is
+required or pinned (`engines.dsh: "*"` in the manifest and in the
+plugin-market entry). The plugin uses only APIs both branches share — the
+`system-prompt/assemble` and `agent/pre-step` waterfalls, the Session's
+`requestHeader()`, and an ordinary `user/message` event — with one
+feature-detected difference: the step's tool input (`context.toolSet` on
+0.2.x, `context.toolStep` on 0.3.x). Runtime dependencies are caret ranges,
+resolved from the plugin's own `node_modules`.
 
 ## Limits
 

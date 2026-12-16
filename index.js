@@ -47,13 +47,20 @@
  * The step's admitted set exists only inside step preparation: the loop
  * resolves it and hands it to prompt assembly, then the pre-step waterfall
  * runs without it. This plugin reads it from the `system-prompt/assemble`
- * waterfall, whose `context.toolSet` is that exact `ResolvedToolSet` and
- * `context.scope` is the requesting Agent (a `ResolvedToolSet.view(scope)`
- * admits only its own agent). The baseline is the Session's last committed
- * request header (`session.requestHeader()`), so the diff needs no plugin
- * state: nothing is remembered between steps, a rejected step simply reminds
- * again on the next one, and a resumed session compares against the header it
- * actually sent before the restart.
+ * waterfall, whose `context.agent` is the requesting Agent and whose `scope`
+ * identifies the same agent. The shape of the step's tool input differs
+ * between DSH branches and is feature-detected, never read from a version:
+ *
+ * - 0.2.x passes the step's `ResolvedToolSet` as `context.toolSet`; its
+ *   `view(agent)` admits only the requesting agent's entries.
+ * - 0.3.x replaces it with the captured `ToolStep` as `context.toolStep`;
+ *   its `declarations` are the root entries that step declares to its model.
+ *
+ * Both describe exactly the set the step's request declares. The baseline is
+ * the Session's last committed request header (`session.requestHeader()`), so
+ * the diff needs no plugin state: nothing is remembered between steps, a
+ * rejected step simply reminds again on the next one, and a resumed session
+ * compares against the header it actually sent before the restart.
  *
  * @module dsh-tools-changed-reminder
  */
@@ -129,6 +136,22 @@ const namesOfView = (view) => {
 }
 
 /**
+ * Collect the tool names one 0.3.x `ToolStep` declares to its model.
+ * @param {{ declarations?: readonly { name?: unknown }[] }} toolStep - `context.toolStep`.
+ * @returns {Set<string> | undefined} declared names, or undefined when the
+ *   object does not carry a declaration list this plugin can read.
+ */
+const namesOfDeclarations = (toolStep) => {
+  const declarations = toolStep?.declarations
+  if (!Array.isArray(declarations)) return undefined
+  const names = new Set()
+  for (const declaration of declarations) {
+    if (typeof declaration?.name === 'string') names.add(declaration.name)
+  }
+  return names
+}
+
+/**
  * Collect the tool names of one committed request header.
  * @param {{ tools?: readonly { name?: unknown }[] }} header - `session.requestHeader()`.
  * @returns {Set<string>} names sent in that request.
@@ -184,10 +207,20 @@ export function apply(ctx, config) {
    */
   const record = (context) => {
     const agent = context?.agent
-    const toolSet = context?.toolSet
-    if (agent === undefined || toolSet === undefined || context.scope !== agent) return
+    if (agent === undefined || context.scope !== agent) return
     try {
-      admitted.set(agent, namesOfView(toolSet.view(agent)))
+      // 0.2.x: the step's ResolvedToolSet.
+      if (context.toolSet !== undefined) {
+        admitted.set(agent, namesOfView(context.toolSet.view(agent)))
+        return
+      }
+      // 0.3.x: the captured ToolStep. A step captured for another agent must
+      // not describe this one.
+      if (context.toolStep !== undefined) {
+        if (context.toolStep.agent !== undefined && context.toolStep.agent !== agent) return
+        const names = namesOfDeclarations(context.toolStep)
+        if (names !== undefined) admitted.set(agent, names)
+      }
     } catch (error) {
       // A reading failure must never fail step preparation: the reminder is
       // optional, the model step is not.
