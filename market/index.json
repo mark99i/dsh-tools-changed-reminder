@@ -22,9 +22,9 @@
         "zh": "工具变更提醒"
       },
       "description": {
-        "en": "Injects a system-reminder into the model step whose tool declarations changed, naming the tools added to and removed from the chat's tool set. Covers every tool change, not only MCP: MCP servers connecting or disconnecting, plugin, skill, and bundle installs and unloads, per-chat restrictions such as the MCP toggle and Agent Teams mode, and conditional registrations. The comparison runs over the step's admitted tool set versus the Session's last committed request header, so the reminder matches the harness's own tool-addition/tool-removal notice one-to-one and rides the same request that introduces the change; it is committed as a durable user message and renders as a collapsed context row. Limits: only names are compared (a schema-only change is not announced), a session's first request is never announced, and a change applied while the agent is idle is announced at its next step.",
-        "ru": "Вставляет в шаг модели, в котором изменились объявления инструментов, system-reminder со списком добавленных и удалённых инструментов. Покрывает любые изменения набора, а не только MCP: подключение и отключение MCP-серверов, установку и выгрузку плагинов, скиллов и бандлов, ограничения на чат (тумблер MCP, режим Agent Teams) и условные регистрации. Сравнение идёт по допущенному набору инструментов шага и последнему закоммиченному request/header сессии, поэтому подсказка совпадает с собственным сообщением harness об изменениях (tool-addition/tool-removal) один в один и попадает в тот же запрос, где объявления изменились; она записывается durable user-сообщением и отображается свёрнутой строкой контекста. Ограничения: сравниваются только имена (изменение одной схемы не объявляется), на первом запросе сессии ничего не объявляется, а изменение, сделанное пока агент простаивает, объявится на его следующем шаге.",
-        "zh": "在工具声明发生变化的那一步注入 system-reminder，列出新增与移除的工具。覆盖所有工具集变化，不仅限于 MCP：MCP 服务器的连接与断开、插件/技能/捆包的新增与卸载、按会话的限制（MCP 开关、Agent Teams 模式）以及条件注册。比较基于该步骤被允许的工具集与会话最后一次提交的 request/header，因此提醒与 harness 自身的 tool-addition/tool-removal 提示一一对应，并与改变声明的那次请求一起送达；它作为持久化的 user 消息写入日志，在聊天中显示为可展开的上下文行。限制：只比较名称（仅 schema 变化不会提示），会话的第一个请求不提示，空闲时做的变化会在下一步提示。"
+        "en": "Injects a system-reminder into the model step whose tool declarations changed, naming the tools added to and removed from the chat's tool set. Covers every tool change, not only MCP: MCP servers connecting or disconnecting, plugin, skill, and bundle installs and unloads, per-chat restrictions such as the MCP toggle and Agent Teams mode, and conditional registrations. The comparison runs over the step's admitted tool set versus the Session's last committed request header, so the reminder matches the harness's own tool-addition/tool-removal notice one-to-one and rides the same request that introduces the change; it is committed as a durable user message and renders as a collapsed context row. Limits: only names are compared (a schema-only change is not announced), a session's first request is never announced, and a change applied while the agent is idle is announced at its next step. Runs on DSH 0.2.x and 0.3.x (verified with 0.2.2-rc.5 and 0.3.0-rc.2); no DSH version is required.",
+        "ru": "Вставляет в шаг модели, в котором изменились объявления инструментов, system-reminder со списком добавленных и удалённых инструментов. Покрывает любые изменения набора, а не только MCP: подключение и отключение MCP-серверов, установку и выгрузку плагинов, скиллов и бандлов, ограничения на чат (тумблер MCP, режим Agent Teams) и условные регистрации. Сравнение идёт по допущенному набору инструментов шага и последнему закоммиченному request/header сессии, поэтому подсказка совпадает с собственным сообщением harness об изменениях (tool-addition/tool-removal) один в один и попадает в тот же запрос, где объявления изменились; она записывается durable user-сообщением и отображается свёрнутой строкой контекста. Ограничения: сравниваются только имена (изменение одной схемы не объявляется), на первом запросе сессии ничего не объявляется, а изменение, сделанное пока агент простаивает, объявится на его следующем шаге. Работает на DSH 0.2.x и 0.3.x (проверено с 0.2.2-rc.5 и 0.3.0-rc.2); обязательной версии DSH нет.",
+        "zh": "在工具声明发生变化的那一步注入 system-reminder，列出新增与移除的工具。覆盖所有工具集变化，不仅限于 MCP：MCP 服务器的连接与断开、插件/技能/捆包的新增与卸载、按会话的限制（MCP 开关、Agent Teams 模式）以及条件注册。比较基于该步骤被允许的工具集与会话最后一次提交的 request/header，因此提醒与 harness 自身的 tool-addition/tool-removal 提示一一对应，并与改变声明的那次请求一起送达；它作为持久化的 user 消息写入日志，在聊天中显示为可展开的上下文行。限制：只比较名称（仅 schema 变化不会提示），会话的第一个请求不提示，空闲时做的变化会在下一步提示。 支持 DSH 0.2.x 与 0.3.x（已在 0.2.2-rc.5 与 0.3.0-rc.2 上验证）；不要求特定 DSH 版本。"
       },
       "icon": "https://raw.githubusercontent.com/mark99i/dsh-tools-changed-reminder/main/icon.svg",
       "author": "Mark Smirnov",
@@ -46,6 +46,18 @@
         "sortKeys": {}
       },
       "versions": [
+        {
+          "version": "0.1.2",
+          "publishTimestamp": 1797429973,
+          "source": {
+            "type": "git",
+            "url": "https://github.com/mark99i/dsh-tools-changed-reminder",
+            "commit": "c0d2e4846a4417a0f8294a2684c58d322cc395d7"
+          },
+          "engines": {
+            "dsh": "*"
+          }
+        },
         {
           "version": "0.1.1",
           "publishTimestamp": 1796570690,
